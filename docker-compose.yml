@@ -1,0 +1,12 @@
+services:
+  hsp:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./hsp.db:/app/hsp.db
+      - ./uploads:/app/uploads
+      - ./static/media:/app/static/media
+    restart: unless-stopped

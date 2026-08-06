@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hisham Control Center</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='admin.css') }}">
+</head>
+<body class="dashboard-page">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="{{ url_for('static',filename='assets/logo.jpg') }}" alt="Hisham Othman">
+      <div><strong>HISHAM</strong><span>CONTROL CENTER</span></div>
+    </div>
+
+    <div class="admin-profile">
+      <div class="avatar">HO</div>
+      <div><b>هشام عثمان</b><small><i></i> المدير متصل</small></div>
+    </div>
+
+    <nav class="side-nav">
+      <a class="active" href="{{ url_for('admin_dashboard') }}"><span>◫</span><b>لوحة التحكم</b></a>
+      <a href="#consultations"><span>▣</span><b>التذاكر</b><em>{{ counts.get('جديدة',0) }}</em></a>
+      <a href="#analytics"><span>⌁</span><b>الإحصائيات</b></a>
+      <a href="{{ url_for('admin_customers') }}"><span>♙</span><b>العملاء</b></a>
+      <a href="{{ url_for('admin_articles') }}"><span>✎</span><b>المقالات</b></a>
+      <a href="{{ url_for('admin_projects') }}"><span>◆</span><b>المشاريع</b></a>
+      <a href="#quick-actions"><span>⚡</span><b>إجراءات سريعة</b></a>
+      <a href="{{ url_for('home') }}" target="_blank"><span>↗</span><b>عرض الموقع</b></a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <a href="{{ url_for('admin_media') }}">مكتبة الوسائط</a><a href="{{ url_for('admin_settings') }}"><span>⚙</span> إعدادات الموقع</a>
+      <a href="{{ url_for('admin_security') }}"><span>🔒</span> الأمان وكلمة المرور</a>
+      <a href="{{ url_for('admin_activity') }}"><span>≡</span> سجل النشاط</a>
+      <a href="{{ url_for('admin_export') }}"><span>⇩</span> تصدير CSV</a>
+      <a href="{{ url_for('admin_backup') }}"><span>⛁</span> نسخة احتياطية</a>
+      <a class="logout" href="{{ url_for('admin_logout') }}"><span>⏻</span> تسجيل الخروج</a>
+    </div>
+  </aside>
+
+  <div class="dashboard-shell">
+    <header class="topbar">
+      <div class="topbar-start">
+        <button class="mobile-toggle" id="mobileToggle">☰</button>
+        <div><p>مرحبًا بعودتك،</p><h1>لوحة تحكم هشام عثمان</h1></div>
+      </div>
+      <div class="topbar-actions">
+        <a class="icon-button" href="{{ url_for('home') }}" target="_blank" title="فتح الموقع">↗</a>
+        <div class="date-chip"><span>◷</span><b id="liveDate"></b></div>
+      </div>
+    </header>
+
+    <main class="dashboard-main">
+      {% with messages=get_flashed_messages(with_categories=true) %}
+        {% for c,m in messages %}<div class="alert {{c}}">{{m}}</div>{% endfor %}
+      {% endwith %}
+
+      <section class="hero-panel">
+        <div>
+          <span class="eyebrow">SECURITY OPERATIONS DASHBOARD</span>
+          <h2>كل استشارات عملائك بمكان واحد.</h2>
+          <p>تابع الطلبات الجديدة، حدّث حالتها، أضف ملاحظاتك الداخلية وصدّر البيانات عند الحاجة.</p>
+        </div>
+        <div class="hero-orb"><div>HO</div></div>
+      </section>
+
+      <section class="kpi-grid" id="analytics">
+        <article class="kpi cyan"><div class="kpi-icon">✦</div><div><span>التذاكر الجديدة</span><strong>{{ counts.get('جديدة',0) }}</strong><small>تحتاج مراجعتك</small></div></article>
+        <article class="kpi red"><div class="kpi-icon">!</div><div><span>الطلبات العاجلة</span><strong>{{ urgent_count }}</strong><small>غير مغلقة</small></div></article>
+        <article class="kpi amber"><div class="kpi-icon">◷</div><div><span>وصل اليوم</span><strong>{{ today_count }}</strong><small>طلب جديد اليوم</small></div></article>
+        <article class="kpi green"><div class="kpi-icon">Σ</div><div><span>إجمالي التذاكر</span><strong>{{ total }}</strong><small>منذ بدء النظام</small></div></article>
+      </section>
+
+      <section class="dashboard-grid" id="quick-actions">
+        <article class="panel activity-panel">
+          <div class="panel-head"><div><small>STATUS OVERVIEW</small><h3>حالة التذاكر</h3></div></div>
+          {% set total = counts.get('جديدة',0)+counts.get('قيد المتابعة',0)+counts.get('مغلقة',0) %}
+          <div class="donut-wrap">
+            <div class="donut" style="--new:{{ (counts.get('جديدة',0) / total * 100) if total else 0 }};--progress:{{ (counts.get('قيد المتابعة',0) / total * 100) if total else 0 }}"><div><b>{{ total }}</b><span>إجمالي</span></div></div>
+            <div class="legend">
+              <p><i class="dot new"></i><span>جديدة</span><b>{{ counts.get('جديدة',0) }}</b></p>
+              <p><i class="dot progress"></i><span>قيد المتابعة</span><b>{{ counts.get('قيد المتابعة',0) }}</b></p>
+              <p><i class="dot closed"></i><span>مغلقة</span><b>{{ counts.get('مغلقة',0) }}</b></p>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel shortcuts-panel">
+          <div class="panel-head"><div><small>QUICK ACTIONS</small><h3>إجراءات سريعة</h3></div></div>
+          <div class="shortcut-grid">
+            <a href="?status=جديدة"><span>✦</span><b>عرض الجديدة</b><small>{{ counts.get('جديدة',0) }} طلب</small></a>
+            <a href="?status=قيد المتابعة"><span>◷</span><b>الحالات النشطة</b><small>{{ counts.get('قيد المتابعة',0) }} طلب</small></a>
+            <a href="{{ url_for('admin_export') }}"><span>⇩</span><b>تصدير البيانات</b><small>CSV</small></a>
+            <a href="{{ url_for('home') }}" target="_blank"><span>↗</span><b>معاينة الموقع</b><small>فتح نافذة جديدة</small></a>
+          </div>
+        </article>
+      </section>
+
+      <section class="dashboard-grid v4-grid">
+        <article class="panel trend-panel">
+          <div class="panel-head"><div><small>LAST 7 DAYS</small><h3>نشاط التذاكر</h3></div><span class="v4-badge">LIVE DATA</span></div>
+          {% set max_day = (days|map(attribute='count')|max) if days else 0 %}
+          <div class="bars">
+            {% for d in days %}<div class="bar-item"><b>{{ d.count }}</b><i style="height:{{ (24 + (d.count / max_day * 105)) if max_day else 24 }}px"></i><span>{{ d.date[5:] }}</span></div>{% endfor %}
+          </div>
+        </article>
+        <article class="panel services-panel">
+          <div class="panel-head"><div><small>TOP SERVICES</small><h3>الخدمات الأكثر طلبًا</h3></div></div>
+          <div class="service-rank">{% for x in service_counts %}<div><span>{{ loop.index }}</span><b>{{ x.service }}</b><em>{{ x.c }}</em></div>{% else %}<p class="muted">لا توجد بيانات بعد.</p>{% endfor %}</div>
+        </article>
+      </section>
+
+      <section class="panel consultations-panel" id="consultations">
+        <div class="panel-head consultations-head">
+          <div><small>CLIENT INBOX</small><h3>إدارة التذاكر</h3><p>ابحث وافتح الطلب وعدّل حالته من نفس الشاشة.</p></div>
+          <a class="export-btn" href="{{ url_for('admin_export') }}">⇩ تصدير CSV</a>
+        </div>
+
+        <form class="smart-filters">
+          <label class="search-box"><span>⌕</span><input name="q" value="{{q}}" placeholder="ابحث بالاسم أو البريد أو الخدمة أو المشكلة..."></label>
+          <select name="status">
+            <option value="">كل الحالات</option>
+            {% for s in ['جديدة','قيد المعالجة','بانتظار العميل','بانتظار الإدارة','مغلقة'] %}<option value="{{s}}" {% if status==s %}selected{% endif %}>{{s}}</option>{% endfor %}
+          </select>
+          <select name="priority"><option value="">كل الأولويات</option><option value="عاجل" {% if priority=='عاجل' %}selected{% endif %}>عاجل</option><option value="عالي" {% if priority=='عالي' %}selected{% endif %}>عالي</option><option value="عادي" {% if priority=='عادي' %}selected{% endif %}>عادي</option></select>
+          <button>تطبيق الفلتر</button>
+          {% if q or status %}<a class="clear-filter" href="{{ url_for('admin_dashboard') }}">مسح</a>{% endif %}
+        </form>
+
+        <div class="table-wrap">
+          <table class="consultations-table">
+            <thead><tr><th>العميل</th><th>الخدمة</th><th>الأولوية</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th></tr></thead>
+            <tbody>
+              {% for r in rows %}
+              <tr>
+                <td><div class="client-cell"><div class="client-avatar">{{ r.name[:1] }}</div><div><b>{{r.name}}</b><span>{{r.email}}{% if r.phone %} • {{r.phone}}{% endif %}</span></div></div></td>
+                <td><span class="service-pill">{{r.service}}</span></td>
+                <td><span class="priority-badge {{ 'urgent' if r.priority=='عاجل' else 'normal' }}">{{ r.priority }}</span></td>
+                <td><span class="status-badge status-{{ 'new' if r.status=='جديدة' else ('progress' if r.status=='قيد المتابعة' else 'closed') }}"><i></i>{{r.status}}</span></td>
+                <td><time>{{r.created_at[:10]}}</time><small>{{r.ticket_code}}{% if r.admin_unread %} <span class="unread-dot" title="رد جديد"></span>{% endif %}</small></td>
+                <td><a class="view-btn" href="{{ url_for('admin_ticket', ticket_id=r.id) }}">فتح التذكرة</a></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="6"><div class="empty-state"><span>⌕</span><h3>لا توجد نتائج</h3><p>جرّب تغيير كلمات البحث أو حالة الطلب.</p></div></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  {% for r in rows %}
+  <div class="case-modal" id="case-{{r.id}}" aria-hidden="true">
+    <div class="modal-backdrop" onclick="closeCase('case-{{r.id}}')"></div>
+    <article class="case-drawer">
+      <header><div><small>CONSULTATION {{r.ticket_code}}{% if r.admin_unread %} <span class="unread-dot" title="رد جديد"></span>{% endif %}</small><h2>{{r.name}}</h2><p>{{r.email}}{% if r.phone %} • {{r.phone}}{% endif %}</p></div><button onclick="closeCase('case-{{r.id}}')">×</button></header>
+      <div class="case-meta"><div><span>الخدمة</span><b>{{r.service}}</b></div><div><span>الحالة</span><b>{{r.status}}</b></div><div><span>الأولوية</span><b>{{r.priority}}</b></div><div><span>التاريخ</span><b>{{r.created_at[:10]}}</b></div><div><span>IP</span><b>{{r.ip_address or '—'}}</b></div></div>
+      <section class="message-box"><small>رسالة العميل</small><p>{{r.message}}</p></section>
+      <form class="case-update" method="post" action="{{ url_for('admin_update',item_id=r.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>الأولوية<select name="priority"><option {% if r.priority=='عادي' %}selected{% endif %}>عادي</option><option {% if r.priority=='عاجل' %}selected{% endif %}>عاجل</option></select></label>
+        <label>تحديث الحالة<select name="status">{% for s in ['جديدة','قيد المعالجة','بانتظار العميل','بانتظار الإدارة','مغلقة'] %}<option {% if r.status==s %}selected{% endif %}>{{s}}</option>{% endfor %}</select></label>
+        <label>ملاحظات داخلية<textarea name="admin_note" placeholder="اكتب ملاحظاتك الخاصة هنا...">{{r.admin_note}}</textarea></label>
+        <button class="save-btn">حفظ التحديث</button>
+      </form>
+      <div class="drawer-actions">
+        <a href="mailto:{{r.email}}?subject=متابعة التذكرة رقم {{r.id}}">✉ الرد عبر البريد</a>
+        <form method="post" action="{{ url_for('admin_delete',item_id=r.id) }}" onsubmit="return confirm('حذف التذكرة نهائيًا؟')">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="delete-btn">حذف التذكرة</button></form>
+      </div>
+    </article>
+  </div>
+  {% endfor %}
+
+<script>
+const sidebar=document.getElementById('sidebar');
+document.getElementById('mobileToggle').onclick=()=>sidebar.classList.toggle('open');
+function openCase(id){document.getElementById(id).classList.add('open');document.body.classList.add('modal-open')}
+function closeCase(id){document.getElementById(id).classList.remove('open');document.body.classList.remove('modal-open')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.case-modal.open').forEach(m=>closeCase(m.id))});
+const now=new Date();document.getElementById('liveDate').textContent=now.toLocaleDateString('ar-SY',{year:'numeric',month:'long',day:'numeric'});
+</script>
+</body></html>
